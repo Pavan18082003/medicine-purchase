@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation - MediCare</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .success-container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 600px;
+            margin: 2rem auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+            color: #4CAF50;
+            margin-bottom: 1rem;
+        }
+        
+        .order-details {
+            text-align: left;
+            margin: 2rem 0;
+            padding: 1rem;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        
+        .back-to-shop {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.7rem 1.5rem;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-mortar-pestle"></i> MediCare</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html">Medicines</a></li>
+                    <li><a href="index.html">Health Products</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="success-container">
+            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+            <h2>Thank You for Your Order!</h2>
+            <p>Your order has been placed successfully. We'll process it shortly.</p>
+            
+            <div class="order-details" id="order-details">
+                <!-- Order details will be populated by JavaScript -->
+            </div>
+            
+            <p>You will receive an email confirmation shortly at <span id="customer-email"></span>.</p>
+            <a href="index.html" class="back-to-shop"><i class="fas fa-shopping-cart"></i> Continue Shopping</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 MediCare. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Display order details from localStorage
+        document.addEventListener('DOMContentLoaded', () => {
+            const orderData = JSON.parse(localStorage.getItem('lastOrder') || '{}');
+            const orderDetails = document.getElementById('order-details');
+            const customerEmail = document.getElementById('customer-email');
+            
+            if (orderData.customer) {
+                customerEmail.textContent = orderData.customer.email;
+                
+                let orderHTML = `
+                    <h3>Order Summary</h3>
+                    <p><strong>Order Date:</strong> ${new Date(orderData.orderDate).toLocaleString()}</p>
+                    <p><strong>Ship to:</strong> ${orderData.customer.name}, ${orderData.customer.address}</p>
+                    <p><strong>Payment Method:</strong> ${orderData.paymentMethod}</p>
+                    
+                    <h4>Items:</h4>
+                    <ul>
+                `;
+                
+                orderData.items.forEach(item => {
+                    orderHTML += `
+                        <li>${item.name} - $${item.price.toFixed(2)} x ${item.quantity}</li>
+                    `;
+                });
+                
+                orderHTML += `
+                    </ul>
+                    <p><strong>Total: $${orderData.total.toFixed(2)}</strong></p>
+                `;
+                
+                orderDetails.innerHTML = orderHTML;
+            } else {
+                orderDetails.innerHTML = '<p>No order details found.</p>';
+            }
+        });
+    </script>
+</body>
+</html>
